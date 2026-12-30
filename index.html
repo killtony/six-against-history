@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Six against history</title>
+<meta name="description" content="Command six modern elite operators against every army in history, from the first microbes to the present day. An isometric action game for your browser.">
+<meta name="claude:search" content="Isometric 3D action game. You command six modern operators, each with their own weapon and two skills, and fight wave after wave through 16 eras: microbes, Cambrian creatures, dinosaurs, apes, Neanderthals, the first armies, Egypt, Rome, knights, samurai, Napoleon, both world wars and the present day, each with a boss. Low-poly dioramas, squad swapping, perks between eras. A squad shooter, horde survival or twin-stick game for keyboard and mouse or touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira:wght@500;600;700;800&display=swap">
+<style>
+:root{--ink:#17140f;--paper:#fffaf0;--red:#d8341c;--bg1:#f2a516;--bg2:#ffd65c;--pl:max(16px,env(safe-area-inset-left,0px));--pr:max(16px,env(safe-area-inset-right,0px));--pt:max(12px,env(safe-area-inset-top,0px));--pb:max(12px,env(safe-area-inset-bottom,0px))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{color-scheme:light;background:linear-gradient(var(--bg1),var(--bg2));color:var(--ink);font:500 16px/1.45 Saira,"Arial Narrow",Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ov{pointer-events:none}
+h1,h2{font-family:"Saira Stencil One","Arial Black",sans-serif;font-weight:400;line-height:1.02;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px var(--ink)}
+[hidden]{display:none!important}
+.go{background:var(--red);color:#fff;font-weight:800;font-size:20px;min-height:52px;padding:8px 28px;box-shadow:0 5px 0 #8f1f0e}
+.go:hover{background:#ec4327}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #8f1f0e}
+.alt{background:var(--ink);color:#fff;font-weight:700;min-height:48px;padding:8px 20px}
+.alt:hover{background:#3a342a}
+.scr{position:fixed;inset:0;z-index:5}
+
+/* Title */
+#title{display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;padding:var(--pt) 0 0}
+#title>*{pointer-events:auto}
+#title header{padding:clamp(6px,2.4vh,26px) var(--pr) 0 max(var(--pl),4vw);display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+#title header>*{pointer-events:auto}
+#title h1{font-size:clamp(40px,7vw,92px);max-width:4.6em;line-height:.94}
+#title header p{max-width:21em;font-weight:600;margin-top:8px;font-size:clamp(15px,1.5vw,18px)}
+.start{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.seg{display:flex;background:var(--ink);padding:3px}
+.seg button{flex:1;color:#fff;min-height:44px;padding:4px 14px;font-weight:700}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+#title footer{background:var(--ink);color:#fff;padding:12px 0 var(--pb)}
+#line{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 var(--pr) 0 max(var(--pl),4vw);touch-action:pan-x}
+#line::-webkit-scrollbar{display:none}
+#line button{flex:1 0 96px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;padding:10px 6px 4px 0;border-top:5px solid #5b5446;font-size:13px;line-height:1.2;font-weight:600;min-height:62px;color:#fff}
+#line button b{display:block;font-size:13px;font-weight:700}
+#line button[disabled]{color:#a59c8a;cursor:default}
+#line button.ok{border-color:#fff}#line button.cur{border-color:#ff5a3c}
+#line button:not([disabled]):hover b{text-decoration:underline}
+#hint{padding:0 var(--pr) 0 max(var(--pl),4vw);margin-top:8px;font-size:14px;color:#e9e0cd;display:flex;flex-wrap:wrap;gap:3px 18px}
+kbd{font:700 13px Saira,sans-serif;background:#fff;color:var(--ink);padding:1px 6px;margin-right:3px}
+
+/* Sheets: briefing, perks, pause, results */
+.sheet{display:flex;align-items:safe center;justify-content:center;overflow:auto;touch-action:pan-y;padding:var(--pt) var(--pr) var(--pb) var(--pl);background:rgba(23,20,15,.42)}
+.card{background:var(--paper);width:min(920px,100%);padding:clamp(18px,3vw,34px);box-shadow:0 14px 0 rgba(23,20,15,.35)}
+.card h2{font-size:clamp(32px,5vw,52px)}
+.when{font-weight:700;color:var(--red);font-size:18px}
+.lead{font-size:17px;max-width:40em;margin-top:8px}
+.foes{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:12px;margin:20px 0;padding:0;list-style:none}
+.foes li{background:#efe5d0;display:flex;flex-direction:column}
+.foes img{width:100%;aspect-ratio:1.25;object-fit:contain;background:linear-gradient(var(--bg1),var(--bg2))}
+.foes div{padding:8px 10px 10px;font-size:14px;line-height:1.3}
+.foes b{display:block;font-size:15px;line-height:1.15;margin-bottom:2px}
+.foes .boss{background:var(--ink);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.perks button{background:var(--ink);color:#fff;text-align:left;display:flex;flex-direction:column;min-height:172px;transition:transform .12s}
+.perks button:hover{transform:translateY(-5px)}
+.perks i{display:flex;align-items:center;gap:10px;font-style:normal;font-weight:700;font-size:14px;padding:10px 14px;background:var(--k);color:#fff}
+.perks i img{width:42px;height:42px;margin:-10px 0 -10px -14px}
+.perks b{font-size:20px;line-height:1.12;padding:14px 14px 4px}
+.perks span{padding:0 14px 14px;font-size:15px;color:#efe7d6}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:20px 0}
+.stats div{background:#efe5d0;font-size:14px;line-height:1.25;padding-bottom:8px;text-align:center}
+.stats img{width:100%;aspect-ratio:1;display:block;margin-bottom:6px}
+.stats b{display:block;font-size:19px}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:7px 22px;margin:18px 0;font-size:15px}
+.keys kbd{background:var(--ink);color:#fff}
+
+/* HUD */
+#hud{position:fixed;inset:0;z-index:3;pointer-events:none;color:#fff}
+#hud button{pointer-events:auto}
+.pill{background:rgba(23,20,15,.86)}
+#top{position:absolute;top:var(--pt);left:var(--pl);right:var(--pr);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#era{padding:7px 14px 8px;font-size:14px;line-height:1.25}
+#era b{display:block;font-size:17px;line-height:1.15}
+#pips{display:flex;gap:4px;margin-top:6px}#pips i{height:5px;width:26px;background:#6b6353}#pips i.d{background:#fff}#pips i.n{background:#ff5a3c}
+#tools{display:flex;gap:4px}#tools button{width:44px;height:44px;display:grid;place-items:center}#tools svg{width:22px;height:22px}
+#tools button[aria-pressed=false]{color:#8c8371}
+#score{padding:7px 12px;font-weight:800;font-size:18px;line-height:30px;font-variant-numeric:tabular-nums}
+#boss{position:absolute;top:calc(var(--pt) + 4px);left:50%;transform:translateX(-50%);width:min(440px,38vw);text-align:center;font-weight:800;font-size:17px;text-shadow:0 2px 0 var(--ink),0 0 5px var(--ink)}
+#boss div{height:15px;background:rgba(23,20,15,.86);padding:3px;margin-top:4px}#boss i{display:block;height:100%;background:#ff4a30;width:100%}
+#msg{position:absolute;top:23%;left:0;right:0;text-align:center;font:400 clamp(30px,5.4vw,60px)/1 "Saira Stencil One","Arial Black",sans-serif;text-shadow:0 4px 0 var(--ink),0 0 14px rgba(23,20,15,.6);opacity:0;transition:opacity .25s;padding:0 16px}
+#msg small{display:block;font:700 18px/1.3 Saira,sans-serif;text-shadow:0 2px 0 var(--ink),0 0 6px var(--ink);margin-top:8px}
+#msg.on{opacity:1}
+#foot{position:absolute;left:var(--pl);right:var(--pr);bottom:var(--pb);display:flex;justify-content:center;align-items:flex-end;gap:14px}
+#squad{display:grid;grid-template-columns:repeat(6,minmax(0,94px));gap:6px;flex:0 1 594px}
+#squad button{position:relative;text-align:left;background:rgba(23,20,15,.86);color:#fff;padding:0 0 6px;transition:transform .12s;border-bottom:5px solid var(--k)}
+#squad button.me{transform:translateY(-10px);background:var(--ink);box-shadow:0 0 0 3px #fff}
+#squad button.dn img{filter:grayscale(1) brightness(.55)}
+#squad img{width:100%;aspect-ratio:1.32;object-fit:cover;object-position:50% 30%;display:block;background:var(--k)}
+#squad .k{position:absolute;top:0;left:0;background:var(--ink);font-weight:800;font-size:14px;line-height:21px;width:20px;text-align:center}
+#squad .n{display:flex;justify-content:space-between;font-weight:700;font-size:14px;padding:2px 6px 1px;line-height:1.3}
+#squad .b{height:6px;background:#5b5446;margin:2px 6px 0}#squad .b i{display:block;height:100%;background:#7ddc6a}#squad .a{height:3px}#squad .a i{background:#fff}
+#squad .s{position:absolute;top:4px;right:4px;display:flex;flex-direction:column;gap:3px}#squad .s i{width:10px;height:10px;background:rgba(23,20,15,.75);border:2px solid #fff}#squad .s i.r{background:#fff}
+#skills{display:flex;gap:8px;flex:none}
+#skills button{position:relative;width:78px;height:78px;background:var(--ink);color:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 3px var(--k)}
+#skills svg{width:38px;height:38px;margin-top:-12px}
+#skills span{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-weight:700;font-size:13px;line-height:1.05}
+#skills em{position:absolute;top:0;left:0;font:800 14px/20px Saira,sans-serif;background:var(--k);width:20px;text-align:center}
+#skills .cd{position:absolute;inset:0;background:conic-gradient(transparent var(--p),rgba(23,20,15,.82) 0)}
+#skills .t{position:absolute;inset:0 0 24px;display:grid;place-items:center;font-weight:800;font-size:26px}
+#wpn{position:absolute;bottom:100%;left:-3px;padding:4px 10px;margin-bottom:12px;font-weight:700;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#right{position:relative}
+#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--pb) + 146px);padding:8px 16px;font-size:15px;font-weight:600;max-width:min(620px,92vw);text-align:center}
+#dmg{position:absolute;inset:0;box-shadow:inset 0 0 110px 20px rgba(216,52,28,.95);opacity:0}
+#skills #rollb{display:none}
+#load{position:fixed;inset:auto 0 18%;text-align:center;font-weight:700;z-index:9}
+
+@media(max-width:860px){
+  #foot{flex-direction:column-reverse;align-items:stretch;gap:20px}
+  #squad{flex:none;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+  #right{align-self:flex-end}#wpn{left:auto;right:-3px}
+  #boss{top:calc(var(--pt) + 74px);width:min(440px,84vw)}
+  #tip{bottom:auto;top:calc(var(--pt) + 122px)}
+}
+@media(max-aspect-ratio:115/100){
+  #title header{flex:1;flex-direction:column;flex-wrap:nowrap;align-items:stretch;padding-bottom:16px}
+  #title h1,#title header p{max-width:none}
+  .start{flex-direction:row}.start>*{flex:1}
+}
+@media(max-width:560px){
+  #squad .n{font-size:13px;padding:2px 3px}#squad .n span:last-child{display:none}#squad .b{margin-inline:3px}
+  #squad .s i{width:8px;height:8px;border-width:1.5px}
+  .perks{grid-template-columns:1fr}.perks button{min-height:0}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .foes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #title header p{font-size:15px}.start{flex-direction:column}
+  #hint{font-size:13px}
+  #tools #mus{display:none}
+}
+@media(max-height:560px){#title header p,#hint{display:none}#line button{min-height:50px}}
+.touch #skills #rollb{display:grid}
+.touch #skills button{width:70px;height:70px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Game view"></canvas><canvas id="ov"></canvas>
+<p id="load">Opening the gate…</p>
+
+<section id="title" class="scr" hidden>
+  <header>
+    <div><h1>Six against history</h1><p>Six modern operators fall through a time gate and land at the start of life on Earth. The only way home is forward, through every army that ever was.</p></div>
+    <div class="start"><button id="play" class="go">Start at the beginning</button><div class="seg" id="diff" role="group" aria-label="Difficulty"></div></div>
+  </header>
+  <footer><div id="line" aria-label="Eras"></div><p id="hint"></p></footer>
+</section>
+
+<div id="hud" hidden>
+  <div id="dmg"></div>
+  <div id="top"><div id="era" class="pill"></div><div class="row" style="gap:6px;justify-content:flex-end"><div id="score" class="pill">0</div><div id="tools" class="pill">
+    <button id="mus" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3v11.2A3.6 3.6 0 1 0 11 17.500V8l8-2v6.200A3.600 3.600 0 1 0 21 15.500V1z"/></svg></button>
+    <button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2.200"/></svg></button>
+    <button id="pau" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button></div></div></div>
+  <div id="boss" hidden><span></span><div><i></i></div></div>
+  <div id="msg" role="status"></div><div id="tip" class="pill" hidden></div>
+  <div id="foot"><div id="squad"></div><div id="right"><div id="wpn" class="pill"></div><div id="skills"></div></div></div>
+</div>
+
+<section id="sheet" class="scr sheet" hidden><div class="card" role="dialog" aria-modal="true"></div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/models.js"></script>
+<script src="js/render.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
