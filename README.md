@@ -1,5 +1,7 @@
 # Six against history
 
+**[Play it in your browser](https://killtony.github.io/six-against-history/)**
+
 An isometric action game for the browser. You command six modern elite operators, each with their own weapon and two skills, and fight through 16 eras: from the first living organisms to dinosaurs, apes, Neanderthals, Sumer, Egypt, Rome, knights, Napoleon's armies, both World Wars and the present day.
 
 ## Controls
